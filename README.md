@@ -58,7 +58,7 @@ variações, use `OU` ou a busca semântica.
 ## Instalação
 
 ```bash
-git clone https://github.com/SEU-USUARIO/mcp-jurisprudencia-unificada-cjf.git
+git clone https://github.com/decliejradv-glitch/mcp-jurisprudencia-unificada-cjf.git
 cd mcp-jurisprudencia-unificada-cjf
 uv sync
 uv run pytest -q          # opcional: 26 testes, sem acesso à rede
