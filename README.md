@@ -132,6 +132,11 @@ Não há truncamento por radical (`desapropria$` é lido literalmente): para var
 | `CJF_USER_AGENT` | identifica o projeto | cabeçalho User-Agent |
 | `CJF_BASE_URL` | `https://jurisprudencia.cjf.jus.br` | endereço do portal |
 
+## Problemas conhecidos e corrigidos
+
+Veja [docs/PROBLEMAS_CORRIGIDOS.md](docs/PROBLEMAS_CORRIGIDOS.md): sintoma, causa e correção de
+cada problema já resolvido, como o erro "os error 32" ao instalar no Windows.
+
 ## Para desenvolvedores
 
 ```bash
