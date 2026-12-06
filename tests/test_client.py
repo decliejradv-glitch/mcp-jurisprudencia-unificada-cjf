@@ -68,7 +68,7 @@ def test_corpo_com_filtros_e_ordenacao():
         orgaos_julgadores=["quarta turma"],
         classes=["ai"],
         ufs=["to"],
-        relatores=["ney bello"],
+        magistrados=["ney bello"],
         data_inicio="01/01/2024",
         data_fim="2024-12-31",
         tipo_data="publicacao",
@@ -138,13 +138,11 @@ def test_total_aproximado():
     assert (r.total, r.total_exato) == (10000, False)
 
 
-def test_citacao_abnt():
+def test_citacao_no_formato_do_portal():
     d = Resultado.da_resposta(PESQUISAR).decisoes[0]
-    assert d.citacao_abnt() == (
-        "BRASIL. Tribunal Regional Federal da 1ª Região (Terceira Turma). "
-        "Apelação Civel 1026464-33.2024.4.01.3300. "
-        "Relator(a): Juíza Federal Olivia Merlin Silva (conv.). "
-        "Julgado em 19/11/2026. Publicação: PJe 19/11/2026 PAG."
+    assert d.citacao_do_portal() == (
+        "(AC 1026464-33.2024.4.01.3300, Relator(a): JUÍZA FEDERAL OLIVIA MERLIN SILVA (CONV.), "
+        "TRF 1ª Região - TERCEIRA TURMA, julgado em 19-11-2026, PJe 19/11/2026 PAG.)"
     )
 
 
@@ -217,6 +215,7 @@ async def test_verificar_citacao():
         "na desapropriacao indireta, o valor   da causa corresponde ao da indenizacao pretendida",
     )
     assert ok["valido"] is True and ok["campo"] == "ementa"
+    assert ok["conferidos"] == ["ementa"]
     ruim = await c.verificar_citacao("0002957-87.1992.4.01.0000", "o valor da causa é livre")
     assert ruim["valido"] is False
     assert "NÃO encontrado" in ruim["motivo"]

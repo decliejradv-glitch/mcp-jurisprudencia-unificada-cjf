@@ -1,6 +1,6 @@
 [project]
 name = "jurisprudencia-cjf-mcp"
-version = "0.1.0"
+version = "0.2.0"
 description = "Servidor MCP para a Jurisprudência Unificada do CJF (jurisprudencia.cjf.jus.br): busca textual e semântica com filtro de tribunal, leitura de decisões, precedentes similares e verificação de citações"
 readme = "README.md"
 license = { text = "MIT" }
@@ -33,5 +33,5 @@ asyncio_default_fixture_loop_scope = "function"
 testpaths = ["tests"]
 
 [build-system]
-requires = ["uv_build>=0.11.3,<0.12.0"]
+requires = ["uv_build>=0.11.3,<0.14"]
 build-backend = "uv_build"

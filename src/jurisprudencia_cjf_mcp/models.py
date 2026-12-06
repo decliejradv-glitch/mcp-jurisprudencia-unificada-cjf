@@ -10,8 +10,8 @@ from __future__ import annotations
 import html as html_lib
 import re
 import unicodedata
-from dataclasses import dataclass
-from datetime import datetime
+from dataclasses import dataclass, field
+from datetime import date, datetime
 from zoneinfo import ZoneInfo
 
 FUSO = ZoneInfo("America/Sao_Paulo")
@@ -35,10 +35,15 @@ TRIBUNAIS: dict[str, str] = {
 
 # Rótulos amigáveis -> valor do campo TIPO_DOCUMENTO no índice.
 TIPOS_DOCUMENTO: dict[str, str] = {
+    "ACORDAOS": "ACÓRDÃO",
+    "DECISOES_MONOCRATICAS": "DECISÃO MONOCRÁTICA",
+    "SUMULAS": "SÚMULA",
+    # aceitos também no singular (versão 0.1)
     "ACORDAO": "ACÓRDÃO",
     "DECISAO_MONOCRATICA": "DECISÃO MONOCRÁTICA",
     "SUMULA": "SÚMULA",
 }
+NOMES_TIPOS = {"ACÓRDÃO": "acórdãos", "DECISÃO MONOCRÁTICA": "decisões monocráticas", "SÚMULA": "súmulas"}
 
 # Tipo de data do filtro de período.
 TIPOS_DATA: dict[str, str] = {
@@ -99,25 +104,45 @@ def data_local(valor: str | None) -> str:
     return dt.astimezone(FUSO).strftime("%d/%m/%Y")
 
 
-def data_para_api(data: str, rotulo: str) -> str:
-    """Aceita DD/MM/AAAA ou AAAA-MM-DD e devolve AAAA-MM-DD (formato da API)."""
-    data = (data or "").strip()
-    m = re.fullmatch(r"(\d{2})/(\d{2})/(\d{4})", data)
+def normalizar_data(valor: str, rotulo: str = "data") -> date:
+    """Aceita DD/MM/AAAA, DD-MM-AAAA ou AAAA-MM-DD e recusa datas inexistentes."""
+    v = (valor or "").strip()
+    m = re.fullmatch(r"(\d{1,2})[/.-](\d{1,2})[/.-](\d{4})", v)
     if m:
-        return f"{m.group(3)}-{m.group(2)}-{m.group(1)}"
-    if re.fullmatch(r"\d{4}-\d{2}-\d{2}", data):
-        return data
-    raise ValueError(f"{rotulo} inválida: {data!r}; use DD/MM/AAAA ou AAAA-MM-DD")
+        d, mes, a = int(m.group(1)), int(m.group(2)), int(m.group(3))
+    elif m := re.fullmatch(r"(\d{4})-(\d{1,2})-(\d{1,2})", v):
+        a, mes, d = int(m.group(1)), int(m.group(2)), int(m.group(3))
+    else:
+        raise ValueError(f"{rotulo} inválida: {valor!r}. Use DD/MM/AAAA (também valem DD-MM-AAAA e AAAA-MM-DD)")
+    try:
+        return date(a, mes, d)
+    except ValueError:
+        raise ValueError(f"{rotulo} inexistente: {valor!r}. Confira dia e mês (formato DD/MM/AAAA)") from None
 
 
-def _titulo(texto: str) -> str:
-    """Caixa de título para nomes, mantendo preposições em minúsculas."""
-    minusculas = {"de", "da", "do", "das", "dos", "e", "em"}
-    palavras = (texto or "").lower().split()
-    return " ".join(
-        p if (i and p in minusculas) else p[:1].upper() + p[1:]
-        for i, p in enumerate(palavras)
-    )
+def hoje_em_brasilia() -> date:
+    return datetime.now(FUSO).date()
+
+
+DATA_MINIMA = date(1900, 1, 1)
+
+
+def periodo(data_inicio: str = "", data_fim: str = "") -> tuple[date, date] | None:
+    """Valida o período e completa a ponta que faltar (01/01/1900 ou hoje em Brasília)."""
+    if not (data_inicio or "").strip() and not (data_fim or "").strip():
+        return None
+    ini = normalizar_data(data_inicio, "data_inicio") if (data_inicio or "").strip() else DATA_MINIMA
+    fim = normalizar_data(data_fim, "data_fim") if (data_fim or "").strip() else hoje_em_brasilia()
+    if ini > fim:
+        raise ValueError(
+            f"período invertido: a data inicial ({ini:%d/%m/%Y}) é posterior à data final ({fim:%d/%m/%Y})"
+        )
+    return ini, fim
+
+
+def data_para_api(data: str, rotulo: str) -> str:
+    """Converte para AAAA-MM-DD (formato da API), validando a data."""
+    return normalizar_data(data, rotulo).isoformat()
 
 
 @dataclass
@@ -148,6 +173,10 @@ class Decisao:
     url_inteiro_teor: str = ""
     destaques: list[str] | None = None
     score: float | None = None
+    # avisos do conector sobre a leitura (ex.: prazo esgotado antes de um campo)
+    avisos: list[str] = field(default_factory=list)
+    # _source original, para reproduzir regras do portal sem perder dados
+    bruto: dict | None = field(default=None, repr=False)
 
     @classmethod
     def do_hit(cls, hit: dict) -> "Decisao":
@@ -185,73 +214,66 @@ class Decisao:
             url_inteiro_teor=str(s.get("LINK_INTEIRO_TEOR") or ""),
             destaques=destaques or None,
             score=hit.get("_score"),
+            bruto=s,
         )
 
-    def resumo(self, tamanho_ementa: int = 1200) -> dict:
-        """Versão enxuta para listas de resultados."""
-        ementa = self.ementa
-        if tamanho_ementa and len(ementa) > tamanho_ementa:
-            ementa = ementa[:tamanho_ementa].rsplit(" ", 1)[0] + " […]"
-        d = {
-            "doc_id": self.doc_id,
-            "tribunal": self.tribunal,
-            "tipo": self.tipo,
-            "numero": self.numero,
-            "classe": self.classe,
-            "relator": self.relator,
-            "orgao_julgador": self.orgao_julgador,
-            "data_julgamento": self.data_julgamento,
-            "data_publicacao": self.data_publicacao,
-            "ementa": ementa,
-        }
-        if self.relator_para_acordao:
-            d["relator_para_acordao"] = self.relator_para_acordao
-        if self.representativo_controversia:
-            d["representativo_controversia"] = True
-        if self.precedente_relevante:
-            d["precedente_relevante"] = True
-        return d
+    def citacao_do_portal(self) -> str:
+        """Citação no formato do botão "Copiar citação" do portal.
 
-    def completo(self) -> dict:
-        d = self.resumo(tamanho_ementa=0)
-        d.update(
-            {
-                "classe_sigla": self.classe_sigla,
-                "relator_convocado": self.relator_convocado,
-                "orgao_origem": self.orgao_origem,
-                "uf": self.uf,
-                "fonte_publicacao": self.fonte_publicacao,
-                "decisao": self.decisao,
-                "referencia_legislativa": self.referencia_legislativa,
-                "observacoes": self.observacoes,
-                "inteiro_teor_disponivel": bool(self.inteiro_teor),
-                "url_inteiro_teor": self.url_inteiro_teor or None,
-                "citacao_abnt": self.citacao_abnt(),
-            }
-        )
-        return {k: v for k, v in d.items() if v not in ("", None)}
+        A API não traz a citação pronta: o próprio site a monta no navegador a
+        partir destes campos (função mapeada no front-end em dez/2026, ver
+        docs/ENGENHARIA_REVERSA.md). O conector aplica a mesma regra, sem
+        completar, corrigir ou reformatar nenhum dado:
+        "(" + partes não vazias unidas por ", " + ".)", com as partes
+        classe+número, "Relator(a): ...", órgão, "julgado em DD-MM-AAAA" e a
+        fonte de publicação (ou "publicado em DD-MM-AAAA").
+        """
+        s = self.bruto or {}
 
-    def citacao_abnt(self) -> str:
-        """Referência no padrão usual de jurisprudência (ABNT NBR 6023)."""
-        nome = TRIBUNAIS.get(self.tribunal, self.tribunal or "Conselho da Justiça Federal")
-        cabeca = f"BRASIL. {nome}"
-        if self.orgao_julgador and self.orgao_julgador.upper() != self.tribunal:
-            cabeca += f" ({_titulo(self.orgao_julgador)})"
-        partes = [cabeca + "."]
-        identificacao = " ".join(x for x in (_titulo(self.classe) or self.tipo.title(), self.numero) if x)
-        if identificacao:
-            partes.append(identificacao + ".")
-        relator = self.relator_para_acordao or self.relator
-        if relator:
-            rotulo = "Relator(a) para o acórdão" if self.relator_para_acordao else "Relator(a)"
-            partes.append(f"{rotulo}: {_titulo(relator)}.")
-        if self.data_julgamento:
-            partes.append(f"Julgado em {self.data_julgamento}.")
-        if self.fonte_publicacao:
-            partes.append(f"Publicação: {self.fonte_publicacao}.")
-        elif self.data_publicacao:
-            partes.append(f"Publicado em {self.data_publicacao}.")
-        return " ".join(partes)
+        def xt(campo: str) -> str | None:
+            v = s.get(campo)
+            if v is None:
+                return None
+            v = str(v).strip()
+            return None if not v or v == "Sem Informação" else v
+
+        def data_hifen(campo: str) -> str | None:
+            v = xt(campo)
+            if not v or len(v) < 10:
+                return None
+            a, m, d = v[:10].split("-") if v[4:5] == "-" else (None, None, None)
+            return f"{d}-{m}-{a}" if a else None
+
+        classe = xt("CLASSE_SIGLA")
+        if not classe:
+            classe = xt("CLASSE")
+            if classe and classe.find(" - ") > 0:
+                classe = classe[: classe.find(" - ")]
+        numero = xt("PROCESSO_CITACAO") or xt("PROCESSO")
+        ident = " ".join(x for x in (classe, numero) if x) or None
+        relator = xt("RELATOR_CONVOCADO") or xt("RELATOR_ACORDAO") or xt("RELATOR")
+        julgador = xt("ORGAO_JULGADOR")
+        if julgador == "CJF":
+            julgador = "Colegiado do CJF"
+        origem = xt("ORGAO_ORIGEM")
+        if origem and julgador and origem.upper() not in ("STF", "STJ"):
+            orgao = f"{origem} - {julgador}"
+        else:
+            orgao = julgador or origem
+        julgado = data_hifen("DATA_DECISAO")
+        fonte = xt("FONTE_PUBLICACAO")
+        if not fonte:
+            pub = data_hifen("DATA_PUBLICACAO_PESQ")
+            fonte = f"publicado em {pub}" if pub else None
+        partes = [
+            ident,
+            f"Relator(a): {relator}" if relator else None,
+            orgao,
+            f"julgado em {julgado}" if julgado else None,
+            fonte,
+        ]
+        partes = [p for p in partes if p]
+        return f"({', '.join(partes)}.)" if partes else ""
 
 
 @dataclass
@@ -261,6 +283,8 @@ class Resultado:
     decisoes: list[Decisao]
     agregacoes: dict[str, list[dict]]
     limite_semantico: int | None = None
+    # tempo da consulta ao portal em segundos; None quando veio do cache
+    tempo_s: float | None = None
 
     @classmethod
     def da_resposta(cls, resposta: dict) -> "Resultado":

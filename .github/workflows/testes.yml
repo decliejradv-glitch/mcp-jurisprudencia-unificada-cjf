@@ -1,0 +1,32 @@
+name: Testes
+on:
+  push:
+  pull_request:
+  schedule:
+    # Toda segunda-feira, 9h (Brasília): confere se o portal do CJF mudou.
+    # Se falhar, o GitHub manda e-mail para o dono do repositório.
+    - cron: "0 12 * * 1"
+  workflow_dispatch:
+    inputs:
+      teste_real:
+        description: "Também testar no portal real do CJF?"
+        type: boolean
+        default: true
+jobs:
+  testes:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+      - run: uv sync --locked
+      - run: uv run pytest -q
+      - name: Teste no portal real
+        if: github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.teste_real)
+        run: uv run python scripts/teste_real.py
+      - name: Guardar as respostas brutas do portal
+        if: always() && github.event_name != 'push' && github.event_name != 'pull_request'
+        uses: actions/upload-artifact@v4
+        with:
+          name: respostas-reais
+          path: tests/fixtures/real-*.json
+          if-no-files-found: ignore

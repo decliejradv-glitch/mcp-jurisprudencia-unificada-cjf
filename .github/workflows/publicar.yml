@@ -1,0 +1,29 @@
+name: Gerar instalador (.mcpb)
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  pacote:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+      - run: uv sync --locked
+      - run: uv run pytest -q
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npx -y @anthropic-ai/mcpb validate manifest.json
+      - run: npx -y @anthropic-ai/mcpb pack . mcp-jurisprudencia-unificada-cjf.mcpb
+      - uses: actions/upload-artifact@v4
+        with:
+          name: instalador
+          path: mcp-jurisprudencia-unificada-cjf.mcpb
+      - name: Anexar à versão (release)
+        if: github.event_name == 'release'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release upload "${{ github.event.release.tag_name }}" mcp-jurisprudencia-unificada-cjf.mcpb --clobber
