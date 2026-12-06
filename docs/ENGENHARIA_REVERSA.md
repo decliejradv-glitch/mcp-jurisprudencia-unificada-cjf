@@ -101,7 +101,7 @@ da tela e só aceita campos que existam nela. Por isso cada busca exige
 | `GET /api/jurisprudencia/documento/{id}` | documento completo | público |
 | `GET /api/jurisprudencia/documento/{id}/campo/{campo}` | `ementa`, `decisao`, `inteiro_teor` sem corte → `{"campo","texto"}` | público |
 | `GET /api/jurisprudencia/similar/{id}` | precedentes semelhantes | público |
-| `GET /api/jurisprudencia/sugestoes/{campo}` | autocompletar de filtros | não mapeado |
+| `GET /api/jurisprudencia/sugestoes/{tipo}?q=<texto>` | autocompletar; `tipo` em minúsculas: `processo`, `relator`, `revisor`, `relator_acordao` (outros dão 404 "Campo de sugestão desconhecido"). Ex.: `relator?q=NEY` → `["NEY BELLO", …]` | público |
 | `/api/chat`, `/api/chat/stream`, `/api/chat/sessoes`, `/api/chat/narracao`, `/chat/acesso` | Chat JurIA | **login institucional** |
 | `/api/favoritos/pesquisas` | buscas salvas | login |
 
@@ -199,8 +199,8 @@ próprio usuário (ver Roteiro no README).
 | Similares | não | sim | recurso do portal novo |
 | Leitura | busca por número | número CNJ ou `doc_id` + campos sem corte | dispositivo integral |
 | Navegador | Camoufox (anti-detecção) | opcional, Chromium do Playwright, sem disfarce | respeitar a proteção do portal |
-| Ritmo | livre | intervalo mínimo configurável (0,5 s) | uso responsável |
-| Testes | nenhum | 26 testes com transporte simulado | regressão sem rede |
+| Ritmo | livre | fila única, 1–1,5 s entre requisições, orçamento 30/2 min, disjuntor de 10 min | uso responsável (0.2.0) |
+| Testes | nenhum | 69 testes com transporte simulado + teste real semanal | regressão sem rede |
 | SDK MCP | `mcp>=1.27` | `mcp>=1.27,<2` | a v2 renomeou o FastMCP |
 
 ### Riscos
@@ -212,3 +212,64 @@ próprio usuário (ver Roteiro no README).
    vez de insistir.
 3. O nome do arquivo JS do front-end muda a cada deploy; ele não é usado em
    tempo de execução, só serviu ao mapeamento.
+
+## Parte 4 — Padrão comum v1 (versão 0.2.0)
+
+Levantamentos feitos em 06/12/2026 no portal real, a partir de um computador
+comum (User-Agent do conector, ≥ 1 s entre requisições).
+
+### 4.1 Citação: o portal publica, mas monta no navegador
+
+- A API **não** tem campo com citação pronta. Os únicos campos com "CITA",
+  "REFER" ou "FONTE" no nome são `PROCESSO_CITACAO` (igual a `PROCESSO` nos
+  casos vistos), `FONTE_PUBLICACAO` (ex.: `DJ 12/12/1991 PAG 31971`,
+  `PJe 19/11/2026 PAG`) e `REF_LEGISLATIVA`. `GET /documento/{id}` não traz
+  campos novos.
+- O front-end tem o botão **"Copiar citação"** (aria-label "Copiar processo
+  formatado"). Ele copia a ementa (ou a decisão), uma linha em branco e a
+  citação montada a partir dos campos, nesta regra:
+
+  ```
+  "(" + partes.join(", ") + ".)", com as partes não vazias, nesta ordem:
+    CLASSE_SIGLA (ou CLASSE cortada antes de " - ", se o " - " não estiver no início) + " " + (PROCESSO_CITACAO ?? PROCESSO)
+    "Relator(a): " + (RELATOR_CONVOCADO ?? RELATOR_ACORDAO ?? RELATOR)
+    órgão = ORGAO_ORIGEM + " - " + ORGAO_JULGADOR  (só ORGAO_JULGADOR se a origem for STF ou STJ;
+            ORGAO_JULGADOR "CJF" vira "Colegiado do CJF")
+    "julgado em " + DATA_DECISAO em DD-MM-AAAA (10 primeiros caracteres da data ISO)
+    FONTE_PUBLICACAO ?? ("publicado em " + DATA_PUBLICACAO_PESQ em DD-MM-AAAA)
+  ```
+
+  Uma função auxiliar trata string vazia e "Sem Informação" como ausentes, de
+  modo que o `??` também pula valores vazios. Há uma variante para listas, sem
+  os rótulos "Relator(a):" e "julgado em".
+- Decisão: o conector reproduz essa regra (`Decisao.citacao_do_portal`) e a
+  entrega como **"Citação oficial (formato do botão "Copiar citação" do
+  portal, transcrever literalmente)"**. A antiga "citação ABNT" montada pelo
+  conector saiu, para não haver duas citações concorrentes.
+- Risco: se o portal mudar a regra do botão, a citação do conector diverge até
+  uma atualização. O teste real semanal confere que os campos usados existem.
+
+### 4.2 Ritmo e proteção
+
+- 12 buscas seguidas com 1 s de intervalo: todas HTTP 200 JSON, entre 0,28 e
+  0,45 s, sem nenhum sinal de bloqueio (nem 403, 429 ou HTML). Documento e
+  campos respondem em ~0,06 s.
+- Como não se observou limite, o orçamento padrão (30 requisições a cada
+  2 minutos, ou seja, uma a cada 4 s em média sustentada, com rajadas de até 30
+  a 1–1,5 s) é conservador e serve de proteção contra uso em massa, não como
+  medida de um limite conhecido. O disjuntor (10 min) cobre a hipótese de o F5
+  passar a recusar.
+- Prazos: limite de 20 s por requisição e 45 s por chamada de ferramenta (o
+  Claude desiste por volta de 60 s). `ler_decisao_cjf` faz até 4 requisições;
+  se o prazo acabar, devolve o que leu e avisa o que faltou.
+
+### 4.3 Outras constatações
+
+- O total vem como `{"value": 10000, "relation": "gte"}` acima de 10.000
+  resultados; o conector escreve "mais de 10000".
+- `INTEIRO_TEOR` costuma vir `null`/vazio no TRF1, e `/campo/inteiro_teor`
+  devolve `{"texto": ""}`; o link `LINK_INTEIRO_TEOR` aponta para a consulta
+  pública do PJe ou do arquivo do tribunal, nem sempre para o documento.
+- Parâmetros de URL do front-end (para um link "ver a busca no site" já
+  preenchido): ainda não mapeados; o conector aponta para
+  `https://jurisprudencia.cjf.jus.br/?tribunal=trf1`.

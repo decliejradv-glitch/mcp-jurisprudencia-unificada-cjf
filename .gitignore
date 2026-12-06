@@ -6,3 +6,5 @@ dist/
 build/
 *.egg-info/
 .env
+*.mcpb
+tests/fixtures/real-*.json
