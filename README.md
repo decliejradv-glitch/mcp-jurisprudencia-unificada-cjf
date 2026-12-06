@@ -32,14 +32,18 @@ Por quê: este conector roda **dentro do seu computador** e consulta o portal a 
 
 ## Como instalar
 
-### Instalador (Claude Desktop)
+### Claude Desktop: o jeito mais fácil
 
-1. Baixe o arquivo `.mcpb` da [versão mais recente](https://github.com/decliejradv-glitch/mcp-jurisprudencia-unificada-cjf/releases/latest).
-2. Dê dois cliques nele (ou arraste-o para a janela do Claude Desktop) e confirme a instalação.
+1. Instale o [Claude Desktop](https://claude.ai/download) (Windows ou Mac), se ainda não tiver.
+2. Baixe o arquivo **`mcp-jurisprudencia-unificada-cjf.mcpb`** na página de [Releases](../../releases) deste repositório.
+3. Dê dois cliques no arquivo (ou, no Claude Desktop, vá em **Configurações → Extensões** e arraste o arquivo para lá) e clique em **Instalar**.
+4. Abra uma conversa nova e peça uma pesquisa no TRF1.
 
-O instalador usa o tipo `uv` do formato MCPB: o próprio Claude Desktop instala o Python e as dependências na primeira execução. Na tela de configurações da extensão dá para ajustar o limite de consultas e os prazos (os padrões já são os recomendados).
+Não é preciso instalar mais nada: na primeira execução, o próprio Claude Desktop prepara o Python e as dependências do conector (por isso a primeira pesquisa pode demorar um pouco mais). Na tela da extensão dá para ajustar o limite de consultas e os prazos; os padrões já são os recomendados.
 
-### Instalação manual
+Se você já tinha instalado o conector pela instalação manual, apague a entrada `"jurisprudencia-cjf"` do `claude_desktop_config.json` antes, para as ferramentas não aparecerem em dobro.
+
+### Instalação manual (para quem já usa o uv)
 
 Requisitos: [uv](https://docs.astral.sh/uv/) (ele baixa o Python 3.12+ sozinho).
 
