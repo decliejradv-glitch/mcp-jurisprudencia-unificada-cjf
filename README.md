@@ -60,7 +60,7 @@ uv sync
   "mcpServers": {
     "jurisprudencia-cjf": {
       "command": "uv",
-      "args": ["--directory", "/caminho/para/mcp-jurisprudencia-unificada-cjf", "run", "jurisprudencia-cjf-mcp"]
+      "args": ["--directory", "/caminho/para/mcp-jurisprudencia-unificada-cjf", "run", "python", "servidor.py"]
     }
   }
 }
@@ -71,7 +71,7 @@ No Windows, use o caminho completo do `uv.exe` e barras duplas (`C:\\Users\\voce
 **Claude Code:**
 
 ```bash
-claude mcp add --scope user jurisprudencia-cjf -- uv --directory /caminho/para/mcp-jurisprudencia-unificada-cjf run jurisprudencia-cjf-mcp
+claude mcp add --scope user jurisprudencia-cjf -- uv --directory /caminho/para/mcp-jurisprudencia-unificada-cjf run python servidor.py
 ```
 
 **Atualizando da 0.1.x:** a 0.2.0 renomeou as ferramentas e os parâmetros (veja o [CHANGELOG](CHANGELOG.md)). Basta atualizar o código (`git pull` e `uv sync`) e reiniciar o Claude Desktop; a configuração não muda.

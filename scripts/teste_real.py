@@ -14,7 +14,9 @@ import sys
 import time
 from pathlib import Path
 
-from jurisprudencia_cjf_mcp import formatacao as fmt
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
+
+from jurisprudencia_cjf_mcp import formatacao as fmt  # noqa: E402
 from jurisprudencia_cjf_mcp.client import API, CJFClient, Config, ConsultaBloqueada, ConsultaFalhou
 from jurisprudencia_cjf_mcp.models import Resultado
 
