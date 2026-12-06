@@ -139,6 +139,7 @@ npx -y @anthropic-ai/mcpb pack      # gera o instalador .mcpb
 - Estrutura: `client.py` (API, fila, cache, orçamento, disjuntor, prazos), `models.py` (decisão, datas, citação do portal), `formatacao.py` (layout comum e regras ao modelo), `resumir.py` (corte de ementa) e `server.py` (ferramentas).
 - A versão é definida só no `pyproject.toml`; um teste falha se o `manifest.json` ou o `CHANGELOG.md` divergirem.
 - GitHub Actions: testes a cada push e pull request; teste no portal real toda segunda às 9h (Brasília) e sob demanda, com as respostas brutas guardadas como artefato; ao publicar uma Release (tag `vX.Y.Z`), o instalador é gerado e anexado sozinho.
+- Atenção: em dez/2026 o portal do CJF não respondia aos servidores do GitHub Actions (nem a outros servidores fora do Brasil). Nesse caso o teste semanal termina com um aviso, sem falhar; o teste real que vale é o `scripts/teste_real.py` rodado num computador no Brasil.
 - O estudo do portal (endpoints, campos, sintaxe testada, proteção e decisões de projeto) está em [`docs/ENGENHARIA_REVERSA.md`](docs/ENGENHARIA_REVERSA.md).
 
 ## Roteiro

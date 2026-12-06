@@ -265,6 +265,11 @@ comum (User-Agent do conector, ≥ 1 s entre requisições).
 
 ### 4.3 Outras constatações
 
+- O portal não respondeu (timeout de 20 s) a partir dos servidores do GitHub
+  Actions nem de um ambiente de nuvem fora do Brasil; de um computador no
+  Brasil, respondeu normalmente. Por isso o teste real semanal no GitHub só
+  avisa quando o portal está inacessível, e o teste que vale é o local.
+
 - O total vem como `{"value": 10000, "relation": "gte"}` acima de 10.000
   resultados; o conector escreve "mais de 10000".
 - `INTEIRO_TEOR` costuma vir `null`/vazio no TRF1, e `/campo/inteiro_teor`

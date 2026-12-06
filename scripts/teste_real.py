@@ -9,12 +9,13 @@ from __future__ import annotations
 
 import asyncio
 import json
+import os
 import sys
 import time
 from pathlib import Path
 
 from jurisprudencia_cjf_mcp import formatacao as fmt
-from jurisprudencia_cjf_mcp.client import API, CJFClient, Config
+from jurisprudencia_cjf_mcp.client import API, CJFClient, Config, ConsultaBloqueada, ConsultaFalhou
 from jurisprudencia_cjf_mcp.models import Resultado
 
 SAIDA = Path(__file__).resolve().parent.parent / "tests" / "fixtures"
@@ -37,7 +38,16 @@ async def main() -> None:
         print(f"1) Busca textual: {termo!r} (TRF1)")
         corpo = c.montar_corpo(termo, tribunais=["TRF1"], por_pagina=5, ordenacao="recentes")
         t0 = time.monotonic()
-        bruto, _ = await c._requisitar("POST", "/jurisprudencia/pesquisar", corpo)
+        try:
+            bruto, _ = await c._requisitar("POST", "/jurisprudencia/pesquisar", corpo)
+        except ConsultaFalhou as e:
+            if isinstance(e, ConsultaBloqueada) or "demorou mais" not in str(e) and "conectar" not in str(e):
+                raise
+            # O portal não responde a muitos servidores fora do Brasil (como os do
+            # GitHub Actions). Isso não indica mudança no portal: avisa e sai sem erro.
+            print(f"::warning::Portal do CJF inacessível a partir desta máquina ({e}). "
+                  "Rode este teste num computador no Brasil.")
+            sys.exit(0 if os.environ.get("GITHUB_ACTIONS") else 2)
         salvar("pesquisar", bruto)
         res = Resultado.da_resposta(bruto)
         print(f"   {res.total} ({'exato' if res.total_exato else 'aproximado'}) em {time.monotonic() - t0:.1f} s")
