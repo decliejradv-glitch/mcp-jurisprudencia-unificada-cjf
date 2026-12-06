@@ -1,0 +1,36 @@
+{
+ "results": {
+  "total": {
+   "value": 150,
+   "relation": "eq"
+  },
+  "max_score": 150,
+  "hits": [
+   {
+    "_index": ".ds-app-jurisprudencia_trf1-2026.10.22-000002",
+    "_id": "53078a7d4fdc94b1e7d1aec2b75226ed4c1b190f323c78939db66e60334e6cb9",
+    "_score": 150,
+    "_source": {
+     "TIPO_DOCUMENTO": "ACÓRDÃO",
+     "PROCESSO": "0000081-02.2006.4.01.3806",
+     "PROCESSO_CITACAO": "0000081-02.2006.4.01.3806",
+     "CLASSE": "APELAÇÃO CIVEL",
+     "CLASSE_SIGLA": "AC",
+     "RELATOR": "DESEMBARGADOR FEDERAL EXEMPLO",
+     "ORGAO_JULGADOR": "TERCEIRA TURMA",
+     "TRIBUNAL": "TRF1",
+     "DATA_DECISAO": "1991-12-12T02:00:00.000Z",
+     "DATA_PUBLICACAO_PESQ": "2015-03-06T03:00:00.000Z",
+     "FONTE_PUBLICACAO": "DJ ILUSTRATIVO",
+     "EMENTA": "ADMINISTRATIVO. PROCESSUAL CIVIL. DESAPROPRIAÇÃO. DNIT. RODOVIA. BR 352. INDENIZAÇÃO FIXADA DE ACORDO COM O PARECER TÉCNICO DO DNIT.",
+     "DECISAO": "A Turma negou provimento à apelação do DNIT e à remessa oficial, à unanimidade.",
+     "UF": "MG",
+     "INTEIRO_TEOR": {}
+    },
+    "fields": {}
+   }
+  ]
+ },
+ "aggregations": {},
+ "semantic_limit": 150
+}

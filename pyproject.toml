@@ -1,0 +1,36 @@
+[project]
+name = "jurisprudencia-cjf-mcp"
+version = "0.1.0"
+description = "Servidor MCP para a Jurisprudência Unificada do CJF (jurisprudencia.cjf.jus.br): busca textual e semântica com filtro de tribunal, leitura de decisões, precedentes similares e verificação de citações"
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = [
+    "mcp[cli]>=1.27.0,<2",
+    "httpx>=0.28.1",
+    "tzdata>=2024.1",
+]
+
+[project.optional-dependencies]
+# caminho alternativo pelo navegador (Chromium do Playwright), para quando o
+# portal recusar requisições diretas
+navegador = [
+    "playwright>=1.47",
+]
+
+[dependency-groups]
+dev = [
+    "pytest>=8.0",
+    "pytest-asyncio>=0.24",
+]
+
+[project.scripts]
+jurisprudencia-cjf-mcp = "jurisprudencia_cjf_mcp.server:main"
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+testpaths = ["tests"]
+
+[build-system]
+requires = ["uv_build>=0.11.3,<0.12.0"]
+build-backend = "uv_build"

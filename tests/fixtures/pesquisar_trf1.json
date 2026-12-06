@@ -1,0 +1,128 @@
+{
+ "results": {
+  "total": {
+   "value": 4153,
+   "relation": "eq"
+  },
+  "max_score": null,
+  "hits": [
+   {
+    "_index": ".ds-app-jurisprudencia_trf1-2026.10.22-000002",
+    "_id": "8ff0fd38c963d9d75392687e2c0c15779c9468d65c7efdeb304f7515a3a0aa52",
+    "_score": null,
+    "_source": {
+     "ORIGEM": null,
+     "OBSERVACOES": null,
+     "TIPO_DOCUMENTO": "ACÓRDÃO",
+     "PROCESSO": "1026464-33.2024.4.01.3300",
+     "PROCESSO_CITACAO": "1026464-33.2024.4.01.3300",
+     "CLASSE": "APELAÇÃO CIVEL",
+     "CLASSE_SIGLA": "AC",
+     "RELATOR": "JUÍZA FEDERAL OLIVIA MERLIN SILVA (CONV.)",
+     "RELATOR_ACORDAO": null,
+     "RELATOR_CONVOCADO": null,
+     "REF_LEGISLATIVA": null,
+     "ORGAO_JULGADOR": "TERCEIRA TURMA",
+     "TRIBUNAL": "TRF1",
+     "ORGAO_ORIGEM": "TRF 1ª Região",
+     "DATA_DECISAO": "2026-11-19T03:00:00.000Z",
+     "FONTE_PUBLICACAO": "PJe 19/11/2026 PAG",
+     "EMENTA": "\n\nDIREITO PROCESSUAL CIVIL, CIVIL E ADMINISTRATIVO. APELAÇÃO CÍVEL. EMBARGOS DE TERCEIRO. CUMPRIMENTO DE SENTENÇA PROMOVIDO EXCLUSIVAMENTE EM FACE DE ESPÓLIO. QUALIFICAÇÃO DA INVENTARIANTE APENAS COMO REPRESENTANTE LEGAL. BLOQUEIO VIA SISBAJUD EM CONTA PESSOAL DA REPRESENTANTE.",
+     "DECISAO": "Dispositivo ilustrativo da fixture (texto de teste).",
+     "REPRESENTATIVO_CONTROVERSIA": 0,
+     "PRECEDENTE_RELEVANTE": 0,
+     "UF": "BA",
+     "HAS_IT3": [
+      "multiline"
+     ],
+     "LINK_INTEIRO_TEOR": "https://pje2g.trf1.jus.br/consultapublica/ConsultaPublica/DetalheProcessoConsultaPublica/documentoSemLoginHTML.seam",
+     "INTEIRO_TEOR": {},
+     "DATA_PUBLICACAO_PESQ": "2026-11-19T03:00:00.000Z",
+     "DECISAO_TRUNCADA": true
+    },
+    "fields": {
+     "INTEIRO_TEOR_PREVIEW": []
+    },
+    "highlight": {
+     "EMENTA": [
+      "<mark class=\"search-hit\">DESAPROPRIAÇÃO</mark> <mark class=\"search-hit\">INDIRETA</mark>. VALOR DA CAUSA."
+     ]
+    }
+   },
+   {
+    "_index": ".ds-app-jurisprudencia_trf1-2026.10.22-000002",
+    "_id": "3e291587ce00b05d226ec62e1f22dcfde347666cfdcd436845c558287b66",
+    "_score": 20.32813,
+    "_source": {
+     "ORIGEM": null,
+     "OBSERVACOES": null,
+     "TIPO_DOCUMENTO": "ACÓRDÃO",
+     "PROCESSO": "0002957-87.1992.4.01.0000",
+     "PROCESSO_CITACAO": "0002957-87.1992.4.01.0000",
+     "CLASSE": "AGRAVO DE INSTRUMENTO",
+     "CLASSE_SIGLA": "AG",
+     "RELATOR": "JUIZ FERNANDO GONÇALVES",
+     "RELATOR_ACORDAO": null,
+     "RELATOR_CONVOCADO": null,
+     "REF_LEGISLATIVA": "LEG:FED LEI:005869 ANO:1973 ART:00258\n*****  CPC-73   CODIGO DE PROCESSO CIVIL",
+     "ORGAO_JULGADOR": "TERCEIRA TURMA",
+     "TRIBUNAL": "TRF1",
+     "ORGAO_ORIGEM": "TRF 1ª Região",
+     "DATA_DECISAO": "1992-03-23T03:00:00.000Z",
+     "FONTE_PUBLICACAO": "DJ 06/04/1992 PAG 08144",
+     "EMENTA": "PROCESSUAL CIVIL. DESAPROPRIAÇÃO INDIRETA. VALOR DA CAUSA.\n1. NA DESAPROPRIAÇÃO INDIRETA, O VALOR DA CAUSA CORRESPONDE AO DA INDENIZAÇÃO PRETENDIDA.",
+     "DECISAO": null,
+     "REPRESENTATIVO_CONTROVERSIA": 0,
+     "PRECEDENTE_RELEVANTE": 0,
+     "UF": "DF",
+     "HAS_IT3": [
+      "multiline"
+     ],
+     "LINK_INTEIRO_TEOR": "https://arquivo.trf1.jus.br/PesquisaMenuArquivo.asp",
+     "INTEIRO_TEOR": {},
+     "DATA_PUBLICACAO_PESQ": "1992-04-06T03:00:00.000Z",
+     "DECISAO_TRUNCADA": false
+    },
+    "fields": {}
+   }
+  ]
+ },
+ "aggregations": {
+  "TRIBUNAL": {
+   "doc_count_error_upper_bound": 0,
+   "sum_other_doc_count": 0,
+   "buckets": [
+    {
+     "key": "TRF1",
+     "doc_count": 4153
+    },
+    {
+     "key": "TRF3",
+     "doc_count": 3811
+    },
+    {
+     "key": "trf5",
+     "doc_count": 2955
+    }
+   ]
+  },
+  "TIPO_DOCUMENTO": {
+   "buckets": [
+    {
+     "key": "DECISÃO MONOCRÁTICA",
+     "doc_count": 2300
+    },
+    {
+     "key": "ACÓRDÃO",
+     "doc_count": 1853
+    }
+   ]
+  },
+  "DOCUMENTOS_SEM_TRIBUNAL": {
+   "doc_count": 0
+  },
+  "ORIGEM_JEF": {
+   "buckets": []
+  }
+ }
+}
