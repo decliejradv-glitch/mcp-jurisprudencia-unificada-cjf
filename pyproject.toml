@@ -1,6 +1,6 @@
 [project]
 name = "jurisprudencia-cjf-mcp"
-version = "0.2.0"
+version = "0.2.1"
 description = "Servidor MCP para a Jurisprudência Unificada do CJF (jurisprudencia.cjf.jus.br): busca textual e semântica com filtro de tribunal, leitura de decisões, precedentes similares e verificação de citações"
 readme = "README.md"
 license = { text = "MIT" }
@@ -31,6 +31,14 @@ jurisprudencia-cjf-mcp = "jurisprudencia_cjf_mcp.server:main"
 asyncio_mode = "auto"
 asyncio_default_fixture_loop_scope = "function"
 testpaths = ["tests"]
+pythonpath = ["src"]
+
+[tool.uv]
+# O uv não compila nem instala este projeto: só instala as dependências e o código
+# roda direto de src/ (via servidor.py). No Windows, compilar o pacote durante a
+# instalação do .mcpb falhava com "arquivo já está sendo usado por outro processo"
+# (os error 32), quando o antivírus segurava o arquivo do uv_build.
+package = false
 
 [build-system]
 requires = ["uv_build>=0.11.3,<0.14"]

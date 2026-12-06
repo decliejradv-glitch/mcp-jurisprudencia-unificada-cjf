@@ -2,7 +2,7 @@
   "manifest_version": "0.4",
   "name": "jurisprudencia-cjf",
   "display_name": "Jurisprudência Unificada CJF",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "Pesquisa a Jurisprudência Unificada do CJF (TRF1 a TRF6, STJ, STF, TNU): busca textual e semântica, leitura, similares e verificação de citação.",
   "long_description": "Conector não oficial para o Claude que consulta o portal público https://jurisprudencia.cjf.jus.br/. Busca textual com os operadores do portal e busca semântica, com filtro de tribunal (TRF1 por padrão), tipo, órgão julgador, classe, UF, relator(a), período e número do processo. Devolve processo, relator, datas, a citação oficial no formato do botão \"Copiar citação\" do portal, a ementa e links; lê a decisão inteira, traz julgados similares e confere trechos antes de citá-los. Não é mantido pelo CJF. Funciona no Claude Desktop (Windows e Mac); não funciona no claude.ai pelo navegador nem no aplicativo de celular.",
   "author": {
@@ -18,10 +18,10 @@
   "keywords": ["jurisprudência", "CJF", "TRF1", "justiça federal", "direito", "tribunal"],
   "server": {
     "type": "uv",
-    "entry_point": "src/jurisprudencia_cjf_mcp/server.py",
+    "entry_point": "servidor.py",
     "mcp_config": {
       "command": "uv",
-      "args": ["run", "--directory", "${__dirname}", "jurisprudencia-cjf-mcp"],
+      "args": ["run", "--directory", "${__dirname}", "python", "${__dirname}/servidor.py"],
       "env": {
         "CJF_ORCAMENTO": "${user_config.orcamento}",
         "CJF_JANELA_S": "${user_config.janela_s}",

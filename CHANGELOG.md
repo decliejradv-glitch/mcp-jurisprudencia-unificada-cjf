@@ -4,6 +4,14 @@ Todas as mudanças relevantes deste projeto ficam registradas aqui.
 O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e o projeto usa
 [versionamento semântico](https://semver.org/lang/pt-BR/).
 
+## [0.2.1] - 2026-12-06
+
+### Corrigido
+- A instalação pelo arquivo `.mcpb` falhava no Windows com "O arquivo já está sendo usado por
+  outro processo (os error 32)" ao compilar o pacote. O conector não é mais compilado nem
+  instalado como pacote: o uv instala só as dependências e o código roda direto de `src/`
+  pelo novo `servidor.py`. A configuração manual passa a usar `uv run python servidor.py`.
+
 ## [0.2.0] - 2026-12-06
 
 Adoção do padrão comum v1, compartilhado com o conector do TJTO (`mcp-jurisprudencia-tjto`).
