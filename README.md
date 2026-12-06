@@ -140,4 +140,4 @@ pelo endpoint de campos, que devolve o texto sem corte.
 
 ## Licença
 
-Defina a licença antes de publicar (ex.: MIT). Uso por sua conta e risco, sem garantias.
+Distribuído sob a licença MIT (veja o arquivo `LICENSE`). Uso por sua conta e risco, sem garantias.

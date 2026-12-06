@@ -3,6 +3,7 @@ name = "jurisprudencia-cjf-mcp"
 version = "0.1.0"
 description = "Servidor MCP para a Jurisprudência Unificada do CJF (jurisprudencia.cjf.jus.br): busca textual e semântica com filtro de tribunal, leitura de decisões, precedentes similares e verificação de citações"
 readme = "README.md"
+license = { text = "MIT" }
 requires-python = ">=3.12"
 dependencies = [
     "mcp[cli]>=1.27.0,<2",
