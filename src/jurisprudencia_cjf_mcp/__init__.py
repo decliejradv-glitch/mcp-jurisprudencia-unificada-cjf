@@ -24,3 +24,8 @@ def _versao() -> str:
 
 
 __version__ = _versao()
+
+# Precisa rodar antes de qualquer importação do SDK do MCP (ver _sem_pywin32.py).
+from jurisprudencia_cjf_mcp import _sem_pywin32  # noqa: E402
+
+_sem_pywin32.preparar()

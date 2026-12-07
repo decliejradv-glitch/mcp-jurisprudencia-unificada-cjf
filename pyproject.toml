@@ -1,12 +1,12 @@
 [project]
 name = "jurisprudencia-cjf-mcp"
-version = "0.2.1"
+version = "0.2.2"
 description = "Servidor MCP para a Jurisprudência Unificada do CJF (jurisprudencia.cjf.jus.br): busca textual e semântica com filtro de tribunal, leitura de decisões, precedentes similares e verificação de citações"
 readme = "README.md"
 license = { text = "MIT" }
 requires-python = ">=3.12"
 dependencies = [
-    "mcp[cli]>=1.27.0,<2",
+    "mcp>=1.27.0,<2",
     "httpx>=0.28.1",
     "tzdata>=2024.1",
 ]
@@ -39,6 +39,12 @@ pythonpath = ["src"]
 # instalação do .mcpb falhava com "arquivo já está sendo usado por outro processo"
 # (os error 32), quando o antivírus segurava o arquivo do uv_build.
 package = false
+# O SDK do MCP pede o pywin32 no Windows, mas só o usa do lado cliente, que este
+# conector não tem. Era o pacote que quebrava a instalação do .mcpb no Windows
+# (os error 32 ao instalar o pywin32, com o antivírus segurando as DLLs dele).
+# O marcador impossível tira o pywin32 da instalação; o código cobre a falta dele
+# em src/jurisprudencia_cjf_mcp/_sem_pywin32.py.
+override-dependencies = ["pywin32; sys_platform == 'never'"]
 
 [build-system]
 requires = ["uv_build>=0.11.3,<0.14"]
