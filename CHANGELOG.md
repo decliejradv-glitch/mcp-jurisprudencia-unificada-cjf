@@ -4,6 +4,21 @@ Todas as mudanças relevantes deste projeto ficam registradas aqui.
 O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e o projeto usa
 [versionamento semântico](https://semver.org/lang/pt-BR/).
 
+## [0.2.2] - 2026-12-07
+
+### Corrigido
+- A instalação pelo arquivo `.mcpb` ainda falhava no Windows com "O arquivo já está sendo usado
+  por outro processo (os error 32)", agora ao instalar o pacote `pywin32`, que o SDK do MCP pede
+  no Windows mas só usa do lado cliente. O `pywin32` saiu da instalação (`override-dependencies`)
+  e o conector carrega o SDK sem ele (`_sem_pywin32.py`). Nenhum pacote restante traz programas
+  ou DLLs próprios fora do lugar padrão, que era o que o antivírus segurava.
+- O Python fica fixo na versão 3.13 (`.python-version`), em vez da mais nova que o uv achar.
+- Saiu o extra `[cli]` do SDK do MCP (ferramentas de desenvolvedor), com menos pacotes a instalar.
+
+### Adicionado
+- Teste no Windows de verdade a cada mudança (job `windows`): instala do zero, confere que o
+  `pywin32` não entrou e abre o servidor como o Claude Desktop abre (`scripts/teste_instalacao.py`).
+
 ## [0.2.1] - 2026-12-06
 
 ### Corrigido

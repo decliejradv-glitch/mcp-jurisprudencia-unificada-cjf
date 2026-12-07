@@ -20,6 +20,26 @@ correção de cada um. As mudanças de código também estão no [CHANGELOG](../
   foi concluída sincronizando as dependências dentro da pasta da extensão; não clique em
   "Instalar" de novo sobre ela.
 
+## 1b. Instalação pelo `.mcpb` ainda falhava no Windows, agora no `pywin32` (os error 32)
+
+- **Versão afetada:** 0.2.1. **Corrigido em:** 0.2.2.
+- **Sintoma:** "uv exited with code 2: Failed to install: pywin32-312-cp314-cp314-win_amd64.whl …
+  failed to remove directory …\.venv\Lib\site-packages\pywin32-312.data: O arquivo já está
+  sendo usado por outro processo. (os error 32)", num Windows recém-configurado.
+- **Causa:** o SDK do MCP pede o pacote `pywin32` no Windows. Ele é o único das dependências que
+  traz programas e DLLs próprios numa pasta `.data`, que o uv move e depois apaga; o antivírus,
+  examinando as DLLs recém-copiadas, segurava a pasta. É a mesma família de erro do item 1. O uv
+  também escolheu o Python 3.14, o mais novo.
+- **Correção:** o `pywin32` saiu da instalação (`override-dependencies` no `pyproject.toml`). O
+  SDK só o usa do lado cliente, para controlar processos que ele mesmo abre, e este conector é só
+  servidor; `src/jurisprudencia_cjf_mcp/_sem_pywin32.py` faz o SDK carregar sem ele, no mesmo
+  estado em que já roda no Mac e no Linux. Nenhuma dependência restante tem pasta `.data`. O
+  Python ficou fixo no 3.13 (`.python-version`) e saiu o extra `[cli]` do SDK. Um job no Windows
+  de verdade (`windows`, em `testes.yml`) passou a instalar do zero e abrir o servidor a cada
+  mudança.
+- **Se aconteceu com a 0.2.1:** em Configurações > Extensões, remova a extensão que ficou pela
+  metade (se aparecer) e instale a 0.2.2.
+
 ## 2. Ementa longa perdia o final
 
 - **Corrigido em:** 0.2.0.
